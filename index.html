@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMW Motorrad India | Executive BI Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bmw-blue: #0066b1;
+            --bmw-dark: #1c1c1c;
+            --bmw-silver: #e6e6e6;
+            --accent-red: #e30613;
+            --bg-body: #f4f7f6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(--bmw-dark); display: flex; height: 100vh; }
+
+        /* Side Navigation */
+        nav { width: 280px; background: white; border-right: 1px solid #ddd; padding: 40px 20px; display: flex; flex-direction: column; gap: 8px; }
+        .logo-box { margin-bottom: 40px; text-align: center; }
+        .logo-box img { width: 50px; }
+        .nav-btn { background: transparent; border: none; padding: 15px 20px; border-radius: 8px; text-align: left; font-weight: 600; cursor: pointer; color: #555; transition: 0.2s; }
+        .nav-btn:hover { background: #f0f0f0; color: var(--bmw-blue); }
+        .nav-btn.active { background: var(--bmw-blue); color: white; }
+
+        /* Main Content Area */
+        main { flex: 1; padding: 40px; overflow-y: auto; }
+        .tab-content { display: none; animation: fadeIn 0.4s ease; }
+        .tab-content.active { display: block; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px; border-bottom: 2px solid #e0e0e0; padding-bottom: 20px; }
+        
+        /* Layout Components */
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border-top: 4px solid var(--bmw-blue); }
+        .card h4 { font-size: 11px; text-transform: uppercase; color: #888; letter-spacing: 1px; margin-bottom: 10px; }
+        .card .val { font-size: 28px; font-weight: 800; display: block; }
+        .card .trend { font-size: 12px; font-weight: 600; margin-top: 5px; }
+        .up { color: #10b981; }
+
+        .viz-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .viz-panel { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .panel-title { font-weight: 800; font-size: 16px; margin-bottom: 20px; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { text-align: left; padding: 12px; border-bottom: 2px solid #eee; color: #888; }
+        td { padding: 15px 12px; border-bottom: 1px solid #f0f0f0; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+        .badge-blue { background: #e1f5fe; color: #01579b; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo-box">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/BMW.svg" alt="BMW">
+        <h3 style="margin-top:10px; font-size:14px; letter-spacing:2px;">MOTORRAD</h3>
+    </div>
+    <button class="nav-btn active" onclick="showTab('finance')">Financial Summary</button>
+    <button class="nav-btn" onclick="showTab('ops')">Operations & Sales</button>
+    <button class="nav-btn" onclick="showTab('market')">Market Analysis</button>
+</nav>
+
+<main>
+    <header>
+        <div>
+            <h1 style="font-weight: 800; font-size: 28px;">BMW India Executive BI</h1>
+            <p style="color: #666;">Data Refresh: April 2026</p>
+        </div>
+        <div style="text-align: right;">
+            <p style="color: var(--accent-red); font-size: 14px; font-weight: 800;">LIVE BI FEED</p>
+        </div>
+    </header>
+
+    <div id="finance" class="tab-content active">
+        <div class="metrics-grid">
+            <div class="card"><h4>Est. Revenue</h4><span class="val">₹824 Cr</span><p class="trend up">▲ 21.2%</p></div>
+            <div class="card"><h4>EBIT Margin</h4><span class="val">10.4%</span><p class="trend up">▲ 60 bps</p></div>
+            <div class="card"><h4>Net Profit</h4><span class="val">₹85.6 Cr</span><p class="trend up">▲ 18.5%</p></div>
+            <div class="card"><h4>ROCE</h4><span class="val">14.2%</span><p class="trend">Stable</p></div>
+        </div>
+        <div class="viz-row">
+            <div class="viz-panel"><div class="panel-title">Revenue Trajectory</div><canvas id="revChart" height="110"></canvas></div>
+            <div class="viz-panel"><div class="panel-title">Profit Composition</div><canvas id="mixChart"></canvas></div>
+        </div>
+    </div>
+
+    <div id="ops" class="tab-content">
+        <div class="metrics-grid">
+            <div class="card"><h4>Total Sales</h4><span class="val">5,841 Units</span><p class="trend up">▲ 14%</p></div>
+            <div class="card"><h4>Inv. Turnover</h4><span class="val">6.4x</span><p class="trend">Efficient</p></div>
+            <div class="card"><h4>Service Intake</h4><span class="val">12.4k</span><p class="trend up">▲ 22%</p></div>
+            <div class="card"><h4>Wait Time (CBU)</h4><span class="val">14 Days</span><p class="trend">Improved</p></div>
+        </div>
+        <div class="viz-panel">
+            <div class="panel-title">Sales Performance by Model</div>
+            <table>
+                <tr><th>Model Series</th><th>Units Sold</th><th>Market Share %</th><th>Trend</th></tr>
+                <tr><td>G 310 Series</td><td>4,614</td><td>68%</td><td><span class="badge badge-blue">Growth</span></td></tr>
+                <tr><td>R 1300 GS</td><td>482</td><td>12%</td><td><span class="badge badge-blue">High Demand</span></td></tr>
+                <tr><td>S 1000 RR</td><td>310</td><td>8%</td><td><span class="badge badge-blue">Steady</span></td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div id="market" class="tab-content">
+        <div class="viz-row">
+            <div class="viz-panel">
+                <div class="panel-title">Market Sentiment Index</div>
+                <p style="color:#666; font-size:14px;">BMW Motorrad currently leads the luxury >300cc segment in India with high brand recall in North and South India.</p>
+                <div style="margin-top:20px; height: 200px; display:flex; align-items:center; justify-content:center; background:#f9f9f9; border-radius:10px;">
+                    <h2 style="color:var(--bmw-blue)">Top Performer: Bangalore & Delhi</h2>
+                </div>
+            </div>
+            <div class="viz-panel">
+                <div class="panel-title">Segment Share</div>
+                <canvas id="marketShareChart"></canvas>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    // Tab Switching Logic
+    function showTab(tabId) {
+        // Hide all tabs
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        // Deactivate all buttons
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        
+        // Show selected tab
+        document.getElementById(tabId).classList.add('active');
+        // Activate current button
+        event.currentTarget.classList.add('active');
+    }
+
+    // FINANCE: Revenue Chart
+    new Chart(document.getElementById('revChart'), {
+        type: 'line',
+        data: {
+            labels: ['Q1', 'Q2', 'Q3', 'Q4', 'Q1-26'],
+            datasets: [{
+                label: 'Revenue',
+                data: [165, 182, 210, 245, 268],
+                borderColor: '#0066b1',
+                backgroundColor: 'rgba(0, 102, 177, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        }
+    });
+
+    // FINANCE: Mix Chart
+    new Chart(document.getElementById('mixChart'), {
+        type: 'pie',
+        data: {
+            labels: ['G310', 'CBU', 'Aftersales'],
+            datasets: [{
+                data: [42, 38, 20],
+                backgroundColor: ['#0066b1', '#1c1c1c', '#e30613']
+            }]
+        }
+    });
+
+    // MARKET: Share Chart
+    new Chart(document.getElementById('marketShareChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['BMW', 'Competitors'],
+            datasets: [{
+                data: [65, 35],
+                backgroundColor: ['#0066b1', '#ddd']
+            }]
+        }
+    });
+</script>
+
+</body>
+</html>
